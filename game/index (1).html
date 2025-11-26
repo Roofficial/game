@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>🐍 Snake Ultimate Pro - Ronnex Techs Ug</title>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+  transition: all 0.5s ease;
+}
+body.cyberpunk { 
+  background: linear-gradient(135deg, #0c0c0c, #1a0033, #0f3460);
+}
+body.matrix { 
+  background: #000;
+  position: relative;
+  overflow: hidden;
+}
+.matrix::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: 
+    linear-gradient(rgba(0,255,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,0,0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: matrixRain 20s linear infinite;
+  pointer-events: none; z-index: -1;
+}
+@keyframes matrixRain {
+  0% { transform: translateY(100vh) rotateX(20deg); }
+  100% { transform: translateY(-100vh) rotateX(20deg); }
+}
+body.neon-glow {
+  filter: contrast(1.2) brightness(1.1);
+  background: radial-gradient(circle at center, #ff00ff20 0%, #00ffff20 50%, #000 100%);
+}
+body.particles::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                    radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                    radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                    radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent);
+  background-repeat: repeat;
+  background-size: 200px 100px;
+  animation: particleFloat 30s linear infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+/* Toggle Buttons */
+#themeToggle {
+  position: absolute; top: 10px; right: 10px; z-index: 100;
+  background: rgba(0,255,65,0.2); backdrop-filter: blur(10px);
+  border: 2px solid #00ff41; color: #00ff41;
+  padding: 10px 15px; border-radius: 25px; cursor: pointer;
+  font-weight: bold; transition: all 0.3s;
+}
+#themeToggle:hover { background: #00ff41; color: #000; transform: scale(1.1); }
+#particlesToggle { position: absolute; top: 10px; left: 10px; z-index: 100; }
+
+/* Welcome Survey */
+#welcomeSurvey {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, rgba(0,255,65,0.1) 0%, rgba(0,0,0,0.95) 70%);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  z-index: 1000; animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+@keyframes popIn {
+  0% { transform: scale(0) rotate(180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+#surveyContent {
+  background: linear-gradient(145deg, #00ff41, #00cc33, #00991a);
+  padding: 50px; border-radius: 25px; text-align: center;
+  box-shadow: 0 25px 50px rgba(0,255,65,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  max-width: 550px; color: #000;
+  animation: neonPulse 2s ease-in-out infinite alternate;
+  border: 3px solid #00ff41;
+}
+@keyframes neonPulse {
+  0% { box-shadow: 0 25px 50px rgba(0,255,65,0.4), 0 0 50px rgba(0,255,65,0.6); }
+  100% { box-shadow: 0 25px 50px rgba(0,255,65,0.6), 0 0 100px rgba(0,255,65,0.8); }
+}
+#surveyContent h1 { 
+  margin: 0 0 25px 0; font-size: 36px; 
+  background: linear-gradient(45deg, #000, #fff); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; text-shadow: 0 0 30px #00ff41;
+}
+select, input[type="text"], input[type="email"] {
+  padding: 15px; margin: 15px; border: 2px solid #00ff41;
+  border-radius: 12px; font-size: 16px; width: 280px; background: rgba(255,255,255,0.9);
+  transition: all 0.3s;
+}
+select:focus, input:focus { outline: none; box-shadow: 0 0 20px #00ff41; transform: scale(1.02); }
+
+/* Game UI */
+#credits {
+  position: absolute; bottom: 15px; right: 15px; color: #00ff41;
+  font-size: 14px; opacity: 0.9; text-shadow: 0 0 10px #00ff41;
+}
+#sideNav {
+  position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(20px);
+  padding: 25px 15px; border-radius: 20px; border: 3px solid #00ff41;
+  color: white; width: 180px; box-shadow: 0 0 40px rgba(0,255,65,0.5);
+  text-align: center;
+}
+#sideNav h3 {
+  margin: 0 0 20px 0; color: #00ff41; font-size: 18px;
+  text-shadow: 0 0 15px #00ff41; animation: glow 2s ease-in-out infinite alternate;
+}
+@keyframes glow { 0% { text-shadow: 0 0 15px #00ff41; } 100% { text-shadow: 0 0 25px #00ff41, 0 0 35px #00ff41; } }
+.level-item {
+  display: block; width: 100%; margin: 10px 0; padding: 15px 10px;
+  background: rgba(0,255,65,0.1); color: #00ff41; border: 2px solid #00ff41;
+  border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 15px;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  position: relative; overflow: hidden;
+}
+.level-item::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s;
+}
+.level-item:hover:not(.disabled):not(.active)::before { left: 100%; }
+.level-item:hover:not(.disabled):not(.active) { 
+  background: #00ff41; color: #000; transform: translateX(10px) scale(1.05);
+  box-shadow: 0 10px 30px rgba(0,255,65,0.6);
+}
+.level-item.active { 
+  background: linear-gradient(45deg, #00ff41, #00cc33);
+  color: #000 !important; box-shadow: 0 0 30px #00ff41, inset 0 0 20px rgba(255,255,255,0.3);
+  animation: activePulse 1.5s ease-in-out infinite;
+}
+@keyframes activePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.level-item.disabled { background: rgba(100,100,100,0.3); color: #666; border-color: #666; cursor: not-allowed; }
+.level-lock { font-size: 20px; margin-right: 5px; }
+#levelProgress { font-size: 13px; margin-top: 15px; opacity: 0.9; color: #00ff41; }
+
+#ui {
+  position: absolute; top: 20px; right: 220px; text-align: right;
+  color: #00ff41; font-size: 20px; font-weight: bold; text-shadow: 0 0 15px #00ff41;
+  background: rgba(0,0,0,0.7); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px);
+  border: 2px solid rgba(0,255,65,0.3);
+}
+#score, #level, #speed, #nextLevel { margin: 12px 0; }
+
+canvas {
+  border: 5px solid transparent;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(0,255,65,0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255,0,150,0.1) 0%, transparent 50%),
+    #000;
+  border-image: linear-gradient(45deg, #00ff41, #ff00ff, #00ff41) 1;
+  box-shadow: 
+    0 0 50px rgba(0,255,65,0.5),
+    inset 0 0 50px rgba(0,0,0,0.8);
+  border-radius: 15px;
+  transition: all 0.5s ease;
+}
+canvas.glow-effect {
+  box-shadow: 
+    0 0 100px rgba(0,255,65,0.8),
+    0 0 200px rgba(0,255,65,0.4),
+    inset 0 0 100px rgba(0,255,65,0.2);
+  filter: brightness(1.3) contrast(1.2);
+}
+
+#controls {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+}
+#controls button {
+  background: linear-gradient(45deg, #00ff41, #00cc33);
+  color: #000; border: none; padding: 18px 35px; margin: 0 10px;
+  border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: bold;
+  font-size: 18px; box-shadow: 0 10px 30px rgba(0,255,65,0.4);
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+#controls button:hover:not(:disabled) { 
+  transform: translateY(-5px) scale(1.1); 
+  box-shadow: 0 20px 40px rgba(0,255,65,0.6);
+}
+#controls button:disabled { background: #666; cursor: not-allowed; transform: none; }
+
+.paused { filter: blur(4px) brightness(0.7); }
+.game-over { filter: brightness(0.4) sepia(1) hue-rotate(-20deg) saturate(3); animation: shake 0.5s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+#gameOverOverlay {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: linear-gradient(145deg, rgba(255,68,68,0.95), rgba(139,0,0,0.9));
+  color: #fff; padding: 50px; border-radius: 25px; text-align: center;
+  border: 4px solid #ff4444; box-shadow: 0 0 80px rgba(255,68,68,0.8);
+  display: none; font-size: 28px; backdrop-filter: blur(20px);
+  animation: explode 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+@keyframes explode {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(180deg); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+}
+#gameOverOverlay h2 { margin: 0 0 25px 0; font-size: 42px; text-shadow: 0 0 30px #ff4444; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body class="cyberpunk">
+<button id="themeToggle" onclick="toggleTheme()">🌌 Cyberpunk</button>
+<button id="particlesToggle" onclick="toggleParticles()">✨ Particles</button>
+
+<div id="welcomeSurvey">
+  <div id="surveyContent">
+    <h1>🐍 Snake Ultimate Pro</h1>
+    <p>Experience the evolution of Snake gaming!</p>
+    <div>
+      <label>🎮 Experience Level:</label><br>
+      <select id="experience">
+        <option value="beginner">🥳 Beginner (Super Slow)</option>
+        <option value="casual" selected>😊 Casual</option>
+        <option value="normal">⚡ Normal</option>
+        <option value="pro">🔥 Pro Speed</option>
+      </select>
+    </div>
+    <div>
+      <label>👤 Player Name:</label><br>
+      <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" value="">
+    </div>
+    <div>
+      <label>📧 Email (Optional):</label><br>
+      <input type="email" id="playerEmail" placeholder="your@email.com">
+    </div>
+    <button onclick="startGame()">🚀 Launch Game!</button>
+    <p style="font-size: 16px; margin-top: 25px; color: rgba(0,0,0,0.8);">
+      <strong>Developed by <span style="color: #ff4444; font-size: 18px;">Ronnex Techs Ug</span></strong>
+    </p>
+  </div>
+</div>
+
+<div id="credits">👨‍💻 Ronnex Techs Ug © 2025</div>
+
+<!-- SIDE NAV LEVELS -->
+<div id="sideNav">
+  <h3>📊 Level Select</h3>
+  <div class="level-item active" data-level="1">
+    <span class="level-lock">🎮</span>Level 1<br><span style="font-size:12px">0 pts</span>
+  </div>
+  <div class="level-item" data-level="2">
+    <span class="level-lock">🔒</span>Level 2<br><span style="font-size:12px">10 pts</span>
+  </div>
+  <div class="level-item" data-level="3">
+    <span class="level-lock">🔒</span>Level 3<br><span style="font-size:12px">25 pts</span>
+  </div>
+  <div class="level-item" data-level="4">
+    <span class="level-lock">🔒</span>Level 4<br><span style="font-size:12px">45 pts</span>
+  </div>
+  <div class="level-item" data-level="5">
+    <span class="level-lock">🔒</span>Level 5★<br><span style="font-size:12px">70 pts</span>
+  </div>
+  <div id="levelProgress">Score to unlock next</div>
+</div>
+
+<div id="ui">
+  <div>👤 <span id="playerDisplay">Player</span></div>
+  <div>Score: <span id="score">0</span></div>
+  <div>Level: <span id="level">1</span></div>
+  <div>Speed: <span id="speed">1x</span></div>
+  <div id="nextLevel">Next: Level 2 (10 pts)</div>
+</div>
+
+<canvas width="400" height="400" id="game"></canvas>
+
+<div id="controls">
+  <button onclick="togglePause()">⏸️ Pause</button>
+  <button onclick="resetGame()">🔄 Reset</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOverOverlay">
+  <h2>💥 GAME OVER 💥</h2>
+  <p id="finalScoreText">Final Score: 0</p>
+  <p>You hit the wall! 😵</p>
+  <button onclick="resetGame()" style="margin-top: 25px; font-size: 22px; padding: 20px 40px;">🔄 Play Again</button>
+</div>
+
+<script>
+let currentTheme = 'cyberpunk';
+let particlesEnabled = false;
+let canvasGlow = false;
+
+// Theme toggle
+function toggleTheme() {
+  document.body.classList.remove('cyberpunk', 'matrix', 'neon-glow', 'particles');
+  if (currentTheme === 'cyberpunk') {
+    currentTheme = 'matrix';
+    document.body.classList.add('matrix');
+    document.getElementById('themeToggle').textContent = '💚 Matrix';
+  } else if (currentTheme === 'matrix') {
+    currentTheme = 'neon-glow';
+    document.body.classList.add('neon-glow');
+    document.getElementById('themeToggle').textContent = '🌈 Neon Glow';
+  } else {
+    currentTheme = 'cyberpunk';
+    document.body.classList.add('cyberpunk');
+    document.getElementById('themeToggle').textContent = '🌌 Cyberpunk';
+  }
+}
+
+function toggleParticles() {
+  particlesEnabled = !particlesEnabled;
+  document.body.classList.toggle('particles');
+  document.getElementById('particlesToggle').textContent = particlesEnabled ? '🌑 No Particles' : '✨ Particles';
+}
+
+function toggleCanvasGlow() {
+  canvasGlow = !canvasGlow;
+  document.getElementById('game').classList.toggle('glow-effect');
+}
+
+// Game variables (same core logic as before but with enhanced visuals)
+var canvas = document.getElementById('game');
+var context = canvas.getContext('2d');
+var scoreElement = document.getElementById('score');
+var levelElement = document.getElementById('level');
+var speedElement = document.getElementById('speed');
+var nextLevelElement = document.getElementById('nextLevel');
+var playerDisplay = document.getElementById('playerDisplay');
+var gameOverOverlay = document.getElementById('gameOverOverlay');
+var finalScoreText = document.getElementById('finalScoreText');
+var levelItems = document.querySelectorAll('.level-item');
+var gameRunning = false;
+
+var grid = 16;
+var count = 0;
+var score = 0;
+var level = 1;
+var maxUnlockedLevel = 1;
+var gameSpeed = 8;
+var paused = false;
+var playerName = 'Player';
+var gameOver = false;
+
+const LEVELS = [
+  { req: 0, speed: 8, name: '1', icon: '🎮' },
+  { req: 10, speed: 6, name: '2', icon: '⚡' },
+  { req: 25, speed: 4, name: '3', icon: '🔥' },
+  { req: 45, speed: 2, name: '4', icon: '💎' },
+  { req: 70, speed: 1, name: '5★', icon: '👑' }
+];
+
+var snake = { x: 160, y: 160, dx: grid, dy: 0, cells: [], maxCells: 4 };
+var apple = { x: 320, y: 320 };
+
+function getRandomInt(min, max) {
+  return Math.floor(Math.random() * (max - min)) + min;
+}
+
+// Enhanced UI updates with animations
+function updateUI() {
+  scoreElement.style.transform = 'scale(1.2)';
+  setTimeout(() => scoreElement.style.transform = 'scale(1)', 200);
+  scoreElement.textContent = score;
+  
+  const baseSpeed = 8;
+  speedElement.textContent = Math.round(baseSpeed / (LEVELS[level-1].speed || 1)) + 'x';
+  
+  const nextIdx = level < LEVELS.length ? level : -1;
+  if (nextIdx > 0) {
+    nextLevelElement.textContent = `Next: Level ${LEVELS[nextIdx].name} (${LEVELS[nextIdx].req} pts)`;
+  } else {
+    nextLevelElement.textContent = '🏆 MAX LEVEL REACHED! 👑';
+  }
+}
+
+function updateSideNav() {
+  levelItems.forEach((item, i) => {
+    const lvl = i + 1;
+    const levelData = LEVELS[i];
+    if (lvl > maxUnlockedLevel) {
+      item.classList.add('disabled');
+      item.innerHTML = `<span class="level-lock">🔒</span>Level ${levelData.name}<br><span style="font-size:12px">${levelData.req} pts</span>`;
+    } else {
+      item.classList.remove('disabled');
+      item.innerHTML = `<span class="level-lock">${levelData.icon}</span>Level ${levelData.name}<br><span style="font-size:12px">${levelData.req} pts</span>`;
+      item.classList.toggle('active', lvl === level);
+    }
+  });
+  document.getElementById('levelProgress').textContent = 
+    score >= LEVELS[maxUnlockedLevel]?.req ? '🎉 NEW LEVEL UNLOCKED! 🎉' : 
+    `Need ${LEVELS[maxUnlockedLevel]?.req - score || 0} more pts`;
+}
+
+function setLevel(newLevel) {
+  if (newLevel > maxUnlockedLevel || gameOver) return;
+  level = newLevel;
+  gameSpeed = LEVELS[level-1].speed;
+  updateSideNav();
+  updateUI();
+}
+
+function unlockLevels() {
+  let newMax = maxUnlockedLevel;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (score >= LEVELS[i].req) newMax = i + 1;
+    else break;
+  }
+  if (newMax > maxUnlockedLevel) {
+    maxUnlockedLevel = newMax;
+    updateSideNav();
+  }
+}
+
+function gameOverFunc() {
+  gameRunning = false;
+  gameOver = true;
+  canvas.classList.add('game-over');
+  finalScoreText.textContent = `Final Score: ${score}`;
+  gameOverOverlay.style.display = 'block';
+}
+
+function togglePause() {
+  if (gameOver) return;
+  paused = !paused;
+  canvas.classList.toggle('paused');
+}
+
+function resetGame() {
+  snake = { x: 160, y: 160, dx: grid, dy: 0, cells: [], maxCells: 4 };
+  score = 0; level = 1; maxUnlockedLevel = 1;
+  gameSpeed = initialGameSpeed;
+  paused = false; gameOver = false; gameRunning = true;
+  apple = { x: getRandomInt(0, 25) * grid, y: getRandomInt(0, 25) * grid };
+  canvas.classList.remove('paused', 'game-over');
+  gameOverOverlay.style.display = 'none';
+  updateUI();
+  updateSideNav();
+}
+
+let initialGameSpeed = 8;
+
+function startGame() {
+  playerName = document.getElementById('playerName').value || 'Player';
+  const experience = document.getElementById('experience').value;
+  
+  switch(experience) {
+    case 'beginner': initialGameSpeed = 12; break;
+    case 'casual': initialGameSpeed = 10; break;
+    case 'normal': initialGameSpeed = 8; break;
+    case 'pro': initialGameSpeed = 6; break;
+  }
+  
+  playerDisplay.textContent = playerName;
+  document.getElementById('welcomeSurvey').classList.add('hidden');
+  gameSpeed = initialGameSpeed;
+  resetGame();
+}
+
+// Enhanced render loop with particle trails and glow effects
+function loop() {
+  requestAnimationFrame(loop);
+  
+  if (!gameRunning || paused || document.getElementById('welcomeSurvey').classList.contains('hidden') === false) {
+    if (paused && gameRunning) {
+      context.fillStyle = 'rgba(0,0,0,0.6)';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#00ff41';
+      context.font = 'bold 50px Courier New';
+      context.textAlign = 'center';
+      context.shadowColor = '#00ff41'; context.shadowBlur = 30;
+      context.fillText('PAUSED', canvas.width/2, canvas.height/2);
+      context.shadowBlur = 0;
+    }
+    return;
+  }
+  
+  if (++count < gameSpeed) return;
+  count = 0;
+  
+  // Trail effect background
+  context.fillStyle = 'rgba(0,0,0,0.2)';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Wall collision
+  snake.x += snake.dx;
+  snake.y += snake.dy;
+  if (snake.x < 0 || snake.x >= canvas.width || snake.y < 0 || snake.y >= canvas.height) {
+    gameOverFunc();
+    return;
+  }
+
+  snake.cells.unshift({x: snake.x, y: snake.y});
+  if (snake.cells.length > snake.maxCells) snake.cells.pop();
+
+  // Glowing Apple with pulse
+  context.save();
+  context.shadowColor = '#ff4444'; context.shadowBlur = 30;
+  const pulse = Math.sin(Date.now() * 0.01) * 5 + 15;
+  context.fillStyle = '#ff4444';
+  context.beginPath();
+  context.arc(apple.x + 8, apple.y + 8, grid/2 + pulse, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+
+  // Enhanced Snake with gradient head and glowing body
+  snake.cells.forEach((cell, index) => {
+    const alpha = index / snake.cells.length;
+    context.save();
+    
+    // Head glow
+    if (index === 0) {
+      context.shadowColor = '#00ff41'; context.shadowBlur = 40;
+      context.fillStyle = '#ffffff';
+      context.beginPath();
+      context.arc(cell.x + 8, cell.y + 8, grid/2 + 3, 0, Math.PI * 2);
+      context.fill();
+    }
+    
+    // Body gradient
+    const gradient = context.createLinearGradient(cell.x, cell.y, cell.x + grid, cell.y + grid);
+    gradient.addColorStop(0, `rgba(0,255,65,${0.8 + alpha * 0.2})`);
+    gradient.addColorStop(1, `rgba(0,200,50,${0.4 + alpha * 0.2})`);
+    
+    context.shadowColor = '#00ff41'; context.shadowBlur = 20 - index * 0.5;
+    context.fillStyle = gradient;
+    context.fillRect(cell.x + 1, cell.y + 1, grid - 2, grid - 2);
+    context.restore();
+
+    // Apple collision
+    if (cell.x === apple.x && cell.y === apple.y) {
+      snake.maxCells++;
+      score++;
+      updateUI();
+      unlockLevels();
+      
+      // Smart apple spawn
+      do {
+        apple.x = getRandomInt(0, 25) * grid;
+        apple.y = getRandomInt(0, 25) * grid;
+      } while (snake.cells.some(s => s.x === apple.x && s.y === apple.y));
+    }
+
+    // Self collision
+    for (let i = index + 1; i < snake.cells.length; i++) {
+      if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) {
+        gameOverFunc();
+        return;
+      }
+    }
+  });
+
+  // Dynamic grid lines
+  context.strokeStyle = 'rgba(0,255,65,0.1)';
+  context.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += grid) {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, canvas.height);
+    context.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += grid) {
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(canvas.width, y);
+    context.stroke();
+  }
+}
+
+// Event listeners
+levelItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const newLevel = parseInt(item.dataset.level);
+    setLevel(newLevel);
+  });
+});
+
+document.addEventListener('keydown', function(e) {
+  if (!gameRunning || paused || gameOver) return;
+  if (e.which === 37 && snake.dx === 0) { snake.dx = -grid; snake.dy = 0; }
+  else if (e.which === 38 && snake.dy === 0) { snake.dy = -grid; snake.dx = 0; }
+  else if (e.which === 39 && snake.dx === 0) { snake.dx = grid; snake.dy = 0; }
+  else if (e.which === 40 && snake.dy === 0) { snake.dy = grid; snake.dx = 0; }
+  else if (e.which === 32) { e.preventDefault(); togglePause(); }
+  else if (e.which === 71) { toggleCanvasGlow(); } // G for Glow toggle
+});
+
+// Touch controls
+let touchStartX = 0, touchStartY = 0;
+canvas.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+});
+canvas.addEventListener('touchend', e => {
+  if (!gameRunning || paused || gameOver) return;
+  let deltaX = e.changedTouches[0].clientX - touchStartX;
+  let deltaY = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (deltaX > 0 && snake.dx === 0) { snake.dx = grid; snake.dy = 0; }
+    else if (deltaX < 0 && snake.dx === 0) { snake.dx = -grid; snake.dy = 0; }
+  } else {
+    if (deltaY > 0 && snake.dy === 0) { snake.dy = grid; snake.dx = 0; }
+    else if (deltaY < 0 && snake.dy === 0) { snake.dy = -grid; snake.dx = 0; }
+  }
+});
+
+updateUI();
+updateSideNav();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
